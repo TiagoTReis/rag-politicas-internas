@@ -1,6 +1,12 @@
 import streamlit as st
+from rag import criar_chain_agente
 
 st.title("Assistente RAG — Políticas Internas")
+
+@st.cache_resource
+def carregar_chain():
+    return criar_chain_agente()
+chain = carregar_chain()
 
 if "messages" not in st.session_state:
     st.session_state["messages"] = []
@@ -17,7 +23,7 @@ if prompt:
         st.write(prompt)
 
     with st.chat_message("assistant"), st.spinner("Buscando..."):
-        answer = f"Resposta da IA para a pergunta: {prompt}"
+        answer = chain.invoke(prompt)
         st.write(answer)
 
     st.session_state["messages"].append({"role": "assistant", "content": answer})
